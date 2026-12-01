@@ -168,22 +168,39 @@ export function UacLayout({ children }: { children: React.ReactNode }) {
         {children}
       </main>
 
-      <footer className="border-t border-border py-6 text-center text-xs text-muted-foreground space-y-2">
-        <p>
-          <span className="tracking-[0.25em] uppercase text-accent-highlight">UAC</span>{' '}
-          Registry &mdash; Community mods &amp; protocols for{' '}
-          <a
-            href="https://uac-soft.online"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-accent-highlight hover:underline"
-          >
-            UAC Launch Control
-          </a>
-        </p>
-        <p className="text-[10px] text-muted-foreground/60">
-          &copy; {new Date().getFullYear()} UAC Registry. All mods and protocols are property of their respective authors.
-        </p>
+      <footer className="border-t border-border text-sm text-muted-foreground">
+        <div className="max-w-7xl mx-auto px-4 py-6 space-y-5">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-2">
+              <p className="text-foreground">
+                <span className="tracking-[0.25em] uppercase text-accent-highlight">UAC</span>{' '}
+                Registry
+              </p>
+              <p>Community mods &amp; protocols for UAC Launch Control.</p>
+            </div>
+            <nav aria-label="Registry information" className="flex flex-wrap gap-x-6 gap-y-3">
+              <Link
+                to="/about"
+                onClick={() => window.scrollTo(0, 0)}
+                aria-current={location.pathname === '/about' ? 'page' : undefined}
+                className="hover:text-accent-highlight focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+              >
+                About the registry
+              </Link>
+              <a
+                href="https://uac-soft.online"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-accent-highlight focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+              >
+                UAC Launch Control
+              </a>
+            </nav>
+          </div>
+          <p className="border-t border-border pt-4 leading-relaxed">
+            &copy; {new Date().getFullYear()} UAC Registry. All mods and protocols are property of their respective authors.
+          </p>
+        </div>
       </footer>
     </div>
   )

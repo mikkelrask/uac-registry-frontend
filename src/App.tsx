@@ -6,6 +6,7 @@ import { ModDetailPage } from '@/pages/ModDetailPage'
 import { ProtocolsPage } from '@/pages/ProtocolsPage'
 import { ProtocolDetailPage } from '@/pages/ProtocolDetailPage'
 import { SearchPage } from '@/pages/SearchPage'
+import { AboutPage } from '@/pages/AboutPage'
 
 export default function App() {
   return (
@@ -17,6 +18,7 @@ export default function App() {
         <Route path="/protocols" element={<ProtocolsPage />} />
         <Route path="/protocols/:slug" element={<ProtocolDetailPage />} />
         <Route path="/search" element={<SearchPage />} />
+        <Route path="/about" element={<AboutPage />} />
       </Routes>
     </UacLayout>
   )
