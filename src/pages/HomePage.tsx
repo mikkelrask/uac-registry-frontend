@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { useFamilies, useProtocols, useCategories } from '@/hooks/useRegistryAPI'
+import { useFamilies, useFamilyCatalog, useProtocols, useCategories } from '@/hooks/useRegistryAPI'
 import { ModCard } from '@/components/ModCard'
 import { ProtocolCard } from '@/components/ProtocolCard'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -21,8 +21,7 @@ export function HomePage() {
   const { data: popularData, isLoading: loadingPopular } = useFamilies({ limit: '10', sort: 'popular' })
   // Featured-flagged protocols drive the hero carousel
   const { data: featuredData, isLoading: loadingFeatured } = useProtocols({ featured: '1' })
-  // Bigger pool so the category rails cover the catalog, not just the hero's 12
-  const { data: browseData } = useFamilies({ limit: '100' })
+  const { data: browseFamilies, isLoading: loadingCatalog, isError: catalogError, refetch: refetchCatalog } = useFamilyCatalog()
   const families = familyData?.families ?? []
   const protocols = protocolData?.protocols ?? []
   const popularMods = popularData?.families ?? []
@@ -68,16 +67,13 @@ export function HomePage() {
     }
   }
 
-  // Featured item fallback: first family if no protocols exist at all
-  const featuredFamily = families?.length ? families[0] : null
+  // Keep the newest mod in the grid, even when it is also the fallback hero.
+  const gridFamilies = families.slice(0, 8)
 
-  // Rest of families for the grid (exclude the featured one)
-  const gridFamilies = families?.filter((f) => f.id !== featuredFamily?.id).slice(0, 8) ?? []
-
-  // Group the browse pool by category (uncategorized last)
+  // Group the complete catalog by category (uncategorized last).
   const groupedFamilies = useMemo(() => {
     const groups = new Map<string, ModFamily[]>()
-    for (const f of browseData?.families ?? []) {
+    for (const f of browseFamilies ?? []) {
       const key = f.category && f.category !== 'None' && f.category !== 'null' ? f.category : 'Uncategorized'
       groups.set(key, [...(groups.get(key) ?? []), f])
     }
@@ -86,7 +82,7 @@ export function HomePage() {
       if (b[0] === 'Uncategorized') return -1
       return b[1].length - a[1].length || a[0].localeCompare(b[0])
     })
-  }, [browseData])
+  }, [browseFamilies])
 
   const heroThumb = heroSlide?.thumbnail_url && heroSlide.thumbnail_url !== 'None' ? heroSlide.thumbnail_url : null
 
@@ -295,7 +291,7 @@ export function HomePage() {
         </>
 
         {/* ── Browse by Category — chips + grouped rails ── */}
-        {families && families.length > 0 && (
+        {(loadingCatalog || catalogError || (browseFamilies?.length ?? 0) > 0) && (
           <>
             <div className="storefront-divider" />
             <section>
@@ -319,7 +315,16 @@ export function HomePage() {
               )}
 
               {/* One rail per category, biggest first */}
-              {groupedFamilies.map(([cat, fams]) => (
+              {loadingCatalog ? (
+                <Skeleton className="h-40" />
+              ) : catalogError ? (
+                <p className="border border-border bg-card/30 p-6 text-sm text-muted-foreground">
+                  Could not load the mod categories.{' '}
+                  <button type="button" onClick={() => void refetchCatalog()} className="text-accent-highlight hover:underline">
+                    Try again
+                  </button>
+                </p>
+              ) : groupedFamilies.map(([cat, fams]) => (
                 <div key={cat} className="mb-6">
                   <h3 className="text-xs font-sans uppercase tracking-widest text-muted-foreground mb-3 flex items-center gap-2">
                     {cat.replace(/_/g, ' ')}

@@ -22,6 +22,28 @@ export function useFamilies(params?: { category?: string; limit?: string; offset
   })
 }
 
+// Category rails need the complete catalog, beyond the API's 100-item page cap.
+export function useFamilyCatalog() {
+  return useQuery<ModFamily[]>({
+    queryKey: ['families', 'catalog'],
+    queryFn: async () => {
+      const families: ModFamily[] = []
+      let offset = 0
+      while (true) {
+        const page = await apiGet<PaginatedFamilies>('/api/families', {
+          limit: '100', offset: String(offset),
+        })
+        families.push(...page.families)
+        offset += page.families.length
+        if (offset >= page.total) return families
+        if (page.families.length === 0) {
+          throw new Error('The registry returned an incomplete mod catalog')
+        }
+      }
+    },
+  })
+}
+
 export function useFamilyDetail(id: string) {
   return useQuery<FamilyDetail>({
     queryKey: ['family', id],
