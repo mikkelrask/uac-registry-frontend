@@ -96,16 +96,21 @@ export interface Protocol {
   slug: string
   description: string | null
   author: string | null
-  protocol_json: string
+  protocol_json?: string
   thumbnail_url: string | null
   youtube_video_id: string | null
   featured: number
   download_count: number
   created_at: number
   updated_at: number
+  mod_count?: number
+  ports?: string[]
+  iwads?: string[]
+  tags?: string[]
 }
 
-export interface ProtocolDetail extends Protocol {
+export interface ProtocolDetail extends Omit<Protocol, 'ports' | 'iwads' | 'tags'> {
+  protocol_json: string
   mods: ProtocolMod[]
   iwads: ProtocolIwad[]
   ports: ProtocolPort[]
@@ -119,6 +124,25 @@ export interface SearchResult {
   family?: ModFamily
   protocol?: Protocol
 }
+
+export interface SearchResponse {
+  families: ModFamily[]
+  protocols: Protocol[]
+  total_families: number
+  total_protocols: number
+  limit: number
+  mod_offset: number
+  protocol_offset: number
+}
+
+export interface BrowseFilters {
+  categories: string[]
+  ports: string[]
+  iwads: string[]
+  tags: string[]
+}
+
+export type CatalogView = 'grid' | 'list'
 
 // ---- API response wrappers ----
 

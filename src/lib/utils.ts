@@ -5,6 +5,17 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
+export function displayLabel(value: string): string {
+  const labels: Record<string, string> = {
+    hud: 'HUD', mapset: 'Map sets', asset_pack: 'Asset packs', total_conversion: 'Total conversion',
+    weapon: 'Weapons', doom: 'Doom', doom2: 'Doom II', plutonia: 'Plutonia', tnt: 'TNT',
+    freedoom1: 'FreeDoom Phase 1', freedoom2: 'FreeDoom Phase 2', freedm: 'FreeDM',
+    gzdoom: 'GZDoom', uzdoom: 'UZDoom', lzdoom: 'LZDoom', zdoom: 'ZDoom',
+    zandronum: 'Zandronum', helion: 'Helion',
+  }
+  return labels[value.toLowerCase()] ?? value.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase())
+}
+
 export function formatDate(ts: number | null | undefined): string {
   if (!ts) return '—'
   return new Date(ts).toLocaleDateString('en-US', {

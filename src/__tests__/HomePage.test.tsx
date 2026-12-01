@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { HomePage } from '@/pages/HomePage'
@@ -40,16 +40,14 @@ function renderHome(protocols: Protocol[] = [], failCatalogPage = false) {
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
+  vi.restoreAllMocks()
 })
 
 describe('storefront listings', () => {
-  it('includes category entries beyond the first catalog page in both the count and rail', async () => {
+  it('counts categories across the complete catalog and links to the filtered browse page', async () => {
     renderHome()
-    const heading = await screen.findByRole('heading', { name: /total conversion/i })
-    expect(await within(heading).findByText('(7)')).toBeInTheDocument()
-    const rail = heading.parentElement!
-    expect(within(rail).getAllByRole('link')).toHaveLength(7)
-    expect(within(rail).getByText('Later conversion 2')).toBeInTheDocument()
+    const category = await screen.findByRole('link', { name: /Total conversion \(7\)/i })
+    expect(category).toHaveAttribute('href', '/mods?category=total_conversion')
   })
 
   it('shows both newest approvals in Latest Mods when a protocol occupies the hero', async () => {
@@ -77,5 +75,35 @@ describe('storefront listings', () => {
     const section = screen.getByText('Latest Mods').closest('section')!
     expect(within(section).getByRole('heading', { name: newest.name })).toBeInTheDocument()
     expect(within(section).getByRole('heading', { name: secondNewest.name })).toBeInTheDocument()
+  })
+})
+
+
+describe('protocol spotlight carousel', () => {
+  it('cycles with its controls, timer, and keyboard, and pauses on hover', async () => {
+    const interval = vi.spyOn(globalThis, 'setInterval')
+    const clear = vi.spyOn(globalThis, 'clearInterval')
+    const protocol = (id: string, title: string): Protocol => ({
+      id, title, slug: id, description: null, author: null, protocol_json: '{}', thumbnail_url: null,
+      youtube_video_id: null, featured: 1, download_count: 0, created_at: 1, updated_at: 1,
+    })
+    renderHome([protocol('first', 'First spotlight'), protocol('second', 'Second spotlight')])
+    const first = await screen.findByRole('heading', { name: 'First spotlight', level: 1 })
+    const hero = first.closest('section')!
+    expect(interval).toHaveBeenCalledWith(expect.any(Function), 7000)
+    fireEvent.click(screen.getByRole('button', { name: 'Next featured protocol' }))
+    expect(screen.getByRole('heading', { name: 'Second spotlight', level: 1 })).toBeInTheDocument()
+    fireEvent.keyDown(hero, { key: 'ArrowLeft' })
+    expect(screen.getByRole('heading', { name: 'First spotlight', level: 1 })).toBeInTheDocument()
+    const timer = interval.mock.calls.filter(([, delay]) => delay === 7000).slice(-1)[0]?.[0]
+    expect(typeof timer).toBe('function')
+    if (typeof timer === 'function') act(() => timer())
+    expect(screen.getByRole('heading', { name: 'Second spotlight', level: 1 })).toBeInTheDocument()
+    const intervalsBeforeHover = interval.mock.calls.length
+    fireEvent.mouseEnter(hero)
+    expect(clear).toHaveBeenCalled()
+    expect(interval.mock.calls.length).toBe(intervalsBeforeHover)
+    fireEvent.mouseLeave(hero)
+    expect(interval.mock.calls.length).toBeGreaterThan(intervalsBeforeHover)
   })
 })

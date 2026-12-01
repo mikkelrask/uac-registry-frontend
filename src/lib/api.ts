@@ -18,9 +18,13 @@ export async function apiGet<T>(path: string, params?: Record<string, string>): 
 
 // ---- Embedded detection ----
 
+// React Router can remove the initial query flag; the frame remains embedded
+// for the lifetime of this document, including outside Electron.
+const initiallyEmbedded = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('embedded')
+
 export function isEmbedded(): boolean {
   if (typeof window === 'undefined') return false
-  if (new URLSearchParams(window.location.search).has('embedded')) return true
+  if (initiallyEmbedded || new URLSearchParams(window.location.search).has('embedded')) return true
   if (typeof navigator !== 'undefined' && /\bElectron\b/.test(navigator.userAgent)) return true
   return false
 }

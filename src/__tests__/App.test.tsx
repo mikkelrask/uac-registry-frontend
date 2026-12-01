@@ -18,8 +18,8 @@ function renderApp(initialRoute = '/') {
 describe('App routing', () => {
   it('renders home page at /', () => {
     renderApp('/')
-    // Home page shows the empty-state hero with "UAC Registry" text
-    expect(screen.getByText('UAC Registry')).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Latest Mods' })).toBeTruthy()
+    expect(screen.queryByText(/No content published yet/)).toBeNull()
   })
 
   it('renders mods page at /mods', () => {
@@ -92,6 +92,6 @@ describe('embedded mode', () => {
     // When Electron or a real ?embedded param is present,
     // the embedded toolbar shows search + nav but no site header/footer.
     // This test verifies the page still renders even with the param.
-    expect(screen.getByText('UAC Registry')).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Latest Mods' })).toBeTruthy()
   })
 })

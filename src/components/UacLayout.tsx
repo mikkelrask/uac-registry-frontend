@@ -1,8 +1,8 @@
-import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { Search, Menu } from 'lucide-react'
+import { Link, useLocation } from 'react-router-dom'
+import { Menu } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { isEmbedded } from '@/lib/api'
-import { useState } from 'react'
+import { RegistrySearch } from '@/components/RegistrySearch'
 import {
   Sheet,
   SheetTrigger,
@@ -16,6 +16,7 @@ const NAV_ITEMS = [
   { to: '/', label: 'Store' },
   { to: '/mods', label: 'Mods' },
   { to: '/protocols', label: 'Protocols' },
+  { to: '/search', label: 'Search' },
 ]
 
 // Hamburger drawer with the site nav — replaces the inline nav on small
@@ -64,20 +65,11 @@ function MobileNav({ triggerClassName }: { triggerClassName: string }) {
 
 export function UacLayout({ children }: { children: React.ReactNode }) {
   const location = useLocation()
-  const navigate = useNavigate()
   const embedded = isEmbedded()
-  const [searchQuery, setSearchQuery] = useState('')
-
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (searchQuery.trim()) {
-      navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`)
-    }
-  }
 
   // ── Embedded mode: functional but zero site-level chrome ──
   // No branding here — the host app (UAC Launch Control) provides its own.
-  // Search lives on the home page itself, not in this toolbar.
+  // Registry search stays in the frame content; the host header has its own search.
   if (embedded) {
     return (
       <div className="min-h-screen bg-background text-foreground font-sans flex flex-col">
@@ -102,7 +94,8 @@ export function UacLayout({ children }: { children: React.ReactNode }) {
           <MobileNav triggerClassName="sm:hidden" />
         </div>
 
-        <main className="flex-1 px-3 py-3">
+        <main className="flex-1 w-full">
+          <RegistrySearch className="max-w-7xl mx-auto px-4 pt-4" />
           {children}
         </main>
       </div>
@@ -114,7 +107,7 @@ export function UacLayout({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen bg-background text-foreground font-sans flex flex-col">
       {/* Storefront header */}
       <header className="storefront-header">
-        <div className="max-w-7xl mx-auto px-4 h-14 flex items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
           {/* Brand: app icon + wordmark */}
           <Link to="/" className="flex items-center gap-2 shrink-0 group">
             <img
@@ -149,18 +142,10 @@ export function UacLayout({ children }: { children: React.ReactNode }) {
           </nav>
 
           {/* Search */}
-          <div className="flex items-center gap-2">
-            <form onSubmit={handleSearch} className="storefront-search hidden md:flex">
-              <Search className="size-4 text-muted-foreground shrink-0" />
-              <input
-                type="search"
-                placeholder="Search mods & protocols..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
-            </form>
+          <div className="md:hidden">
             <MobileNav triggerClassName="md:hidden" />
           </div>
+          <RegistrySearch className="basis-full md:basis-auto md:flex-1 md:max-w-sm" />
         </div>
       </header>
 

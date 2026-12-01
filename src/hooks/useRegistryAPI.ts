@@ -7,22 +7,22 @@ import type {
   PaginatedFamilies,
   PaginatedMods,
   PaginatedProtocols,
-  Protocol,
   ProtocolDetail,
   Screenshot,
-  SearchResult,
+  SearchResponse,
+  BrowseFilters,
 } from '@/lib/types'
 
 // ---- Mod families ----
 
-export function useFamilies(params?: { category?: string; limit?: string; offset?: string; sort?: string }) {
+export function useFamilies(params?: { q?: string; category?: string; limit?: string; offset?: string; sort?: string }) {
   return useQuery<PaginatedFamilies>({
     queryKey: ['families', params],
     queryFn: () => apiGet('/api/families', params),
   })
 }
 
-// Category rails need the complete catalog, beyond the API's 100-item page cap.
+// Home category counts need the complete catalog, beyond the API's 100-item page cap.
 export function useFamilyCatalog() {
   return useQuery<ModFamily[]>({
     queryKey: ['families', 'catalog'],
@@ -80,6 +80,8 @@ export function useModDetail(hash: string) {
 // ---- Protocols ----
 
 export function useProtocols(params?: {
+  q?: string
+  sort?: string
   tag?: string
   port?: string
   iwad?: string
@@ -103,22 +105,18 @@ export function useProtocolDetail(slug: string) {
 
 // ---- Search ----
 
-export function useSearch(q: string) {
-  return useQuery<SearchResult[]>({
-    queryKey: ['search', q],
-    queryFn: async () => {
-      const data = await apiGet<{
-        families: (ModFamily & { type: 'family' })[]
-        protocols: (Protocol & { type: 'protocol' })[]
-        total_families: number
-        total_protocols: number
-      }>('/api/search', { q })
-      return [
-        ...data.families.map((f) => ({ type: 'family' as const, family: f })),
-        ...data.protocols.map((p) => ({ type: 'protocol' as const, protocol: p })),
-      ]
-    },
+export function useSearch(q: string, params?: Record<string, string>) {
+  return useQuery<SearchResponse>({
+    queryKey: ['search', q, params],
+    queryFn: () => apiGet('/api/search', { ...params, q }),
     enabled: q.length > 0,
+  })
+}
+
+export function useBrowseFilters() {
+  return useQuery<BrowseFilters>({
+    queryKey: ['browse-filters'],
+    queryFn: () => apiGet('/api/filters'),
   })
 }
 

@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { useFamilies, useFamilyCatalog, useProtocols, useCategories } from '@/hooks/useRegistryAPI'
+import { Link } from 'react-router-dom'
+import { useFamilies, useFamilyCatalog, useProtocols } from '@/hooks/useRegistryAPI'
 import { ModCard } from '@/components/ModCard'
 import { ProtocolCard } from '@/components/ProtocolCard'
 import { Skeleton } from '@/components/ui/skeleton'
-import { ChevronLeft, ChevronRight, Download, Package, Search } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Download, Package } from 'lucide-react'
 import { isEmbedded } from '@/lib/api'
-import { markdownExcerpt } from '@/lib/utils'
+import { displayLabel, markdownExcerpt } from '@/lib/utils'
 import type { ModFamily, Protocol } from '@/lib/types'
 
 function isProtocolSlide(slide: Protocol | ModFamily): slide is Protocol {
@@ -17,10 +17,9 @@ export function HomePage() {
   // "Latest Mods" grid — newest families first
   const { data: familyData, isLoading: loadingFamilies } = useFamilies({ limit: '12', sort: 'created_at' })
   const { data: protocolData, isLoading: loadingProtocols } = useProtocols()
-  const { data: categories } = useCategories()
   const { data: popularData, isLoading: loadingPopular } = useFamilies({ limit: '10', sort: 'popular' })
   // Featured-flagged protocols drive the hero carousel
-  const { data: featuredData, isLoading: loadingFeatured } = useProtocols({ featured: '1' })
+  const { data: featuredData, isLoading: loadingFeatured } = useProtocols({ featured: '1', limit: '100' })
   const { data: browseFamilies, isLoading: loadingCatalog, isError: catalogError, refetch: refetchCatalog } = useFamilyCatalog()
   const families = familyData?.families ?? []
   const protocols = protocolData?.protocols ?? []
@@ -56,33 +55,19 @@ export function HomePage() {
     return () => clearInterval(id)
   }, [heroCount, heroIndex, heroPaused])
 
-  // In embedded mode the app's own header has the search; this page-level
-  // band replaces the toolbar search so we don't stack two bars.
-  const [searchQuery, setSearchQuery] = useState('')
-  const navigate = useNavigate()
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (searchQuery.trim()) {
-      navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`)
+  const [homeSort, setHomeSort] = useState<'latest' | 'popular'>('latest')
+  const categoryCounts = useMemo(() => {
+    const counts = new Map<string, number>()
+    for (const family of browseFamilies ?? []) {
+      if (family.category && !['None', 'null'].includes(family.category)) {
+        counts.set(family.category, (counts.get(family.category) ?? 0) + 1)
+      }
     }
-  }
-
-  // Keep the newest mod in the grid, even when it is also the fallback hero.
-  const gridFamilies = families.slice(0, 8)
-
-  // Group the complete catalog by category (uncategorized last).
-  const groupedFamilies = useMemo(() => {
-    const groups = new Map<string, ModFamily[]>()
-    for (const f of browseFamilies ?? []) {
-      const key = f.category && f.category !== 'None' && f.category !== 'null' ? f.category : 'Uncategorized'
-      groups.set(key, [...(groups.get(key) ?? []), f])
-    }
-    return [...groups.entries()].sort((a, b) => {
-      if (a[0] === 'Uncategorized') return 1
-      if (b[0] === 'Uncategorized') return -1
-      return b[1].length - a[1].length || a[0].localeCompare(b[0])
-    })
+    return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
   }, [browseFamilies])
+  const totalConversions = categoryCounts.find(([category]) => category === 'total_conversion')?.[1]
+  const visibleMods = homeSort === 'latest' ? families.slice(0, 6) : popularMods.filter(mod => (mod.download_count ?? 0) > 0).slice(0, 6)
+  const loadingMods = homeSort === 'latest' ? loadingFamilies : loadingPopular
 
   const heroThumb = heroSlide?.thumbnail_url && heroSlide.thumbnail_url !== 'None' ? heroSlide.thumbnail_url : null
 
@@ -91,7 +76,7 @@ export function HomePage() {
       {/* ── Featured Hero carousel ── */}
       {heroSlides && heroSlide ? (
         <section
-          className="hero-container px-4 py-12 sm:py-16"
+          className="hero-container px-4 py-8 sm:py-10"
           tabIndex={heroCount > 1 ? 0 : undefined}
           onMouseEnter={() => setHeroPaused(true)}
           onMouseLeave={() => setHeroPaused(false)}
@@ -109,14 +94,14 @@ export function HomePage() {
             }
           }}
         >
-          <div className="max-w-7xl mx-auto flex flex-col lg:flex-row gap-8 items-center">
+          <div className="max-w-7xl mx-auto flex flex-col lg:flex-row gap-6 items-center">
             {/* Hero artwork */}
-            <div className="w-full lg:w-2/5 aspect-video lg:aspect-[4/3] relative overflow-hidden border border-border bg-card">
+            <div className="w-full lg:w-1/2 order-first lg:order-last aspect-video relative overflow-hidden border border-border bg-card">
               {heroThumb ? (
                 <img
                   src={heroThumb}
                   alt={isProtocolSlide(heroSlide) ? heroSlide.title : heroSlide.name}
-                  className="absolute inset-0 w-full h-full object-cover"
+                  className="absolute inset-0 w-full h-full object-contain"
                 />
               ) : (
                 <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-hsl(var(--uac-maroon)) to-hsl(var(--background))">
@@ -131,7 +116,7 @@ export function HomePage() {
             </div>
 
             {/* Hero text */}
-            <div className="w-full lg:w-3/5 space-y-4">
+            <div className="w-full lg:w-1/2 space-y-4">
               {isProtocolSlide(heroSlide) ? (
                 <HeroProtocolText protocol={heroSlide} />
               ) : (
@@ -168,8 +153,9 @@ export function HomePage() {
         </section>
       ) : null}
 
-      {/* Empty state when no hero (embedded or no data) */}
-      {!heroSlides && !embedded && (
+      {!heroSlides && (loadingFeatured || loadingProtocols || loadingFamilies) && <Skeleton className="h-72 w-full" />}
+      {/* Empty state after the initial catalogue requests settle. */}
+      {!heroSlides && !loadingFeatured && !loadingProtocols && !loadingFamilies && !embedded && (
         <section className="px-4 py-16 text-center">
           <img src="/app-icon.png" alt="" className="size-12 opacity-30 mx-auto mb-4" />
           <h1 className="text-2xl font-sans tracking-[0.25em] uppercase text-foreground">
@@ -182,164 +168,42 @@ export function HomePage() {
       )}
 
       <div className="max-w-7xl mx-auto px-4 py-8 space-y-10">
-        {/* ── In-page search (embedded only) — below the featured hero so it
-               doesn't sit in the same band as the host app's own search bar ── */}
-        {embedded && (
-          <form
-            onSubmit={handleSearch}
-            className="flex items-center gap-2 bg-card border border-border px-3 py-2 focus-within:border-accent-highlight/50 transition-colors max-w-xl"
-          >
-            <Search className="size-4 text-muted-foreground shrink-0" />
-            <input
-              type="search"
-              placeholder="Search mods & protocols..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="bg-transparent border-none outline-none text-sm text-foreground w-full placeholder:text-muted-foreground"
-            />
-          </form>
-        )}
+        <nav className="store-browse-paths" aria-label="Ways to browse">
+          <Link to="/mods"><span>Browse mods</span><small>{browseFamilies ? `${browseFamilies.length} projects` : 'Explore the catalogue'}</small></Link>
+          <Link to="/protocols"><span>Find a protocol</span><small>{protocolData ? `${protocolData.total} curated setups` : 'Curated mod setups'}</small></Link>
+          <Link to="/mods?category=total_conversion"><span>Total conversions</span><small>{totalConversions !== undefined ? `${totalConversions} projects` : 'Discover a different world'}</small></Link>
+          <Link to="/mods?sort=popular"><span>Most downloaded</span><small>Browse by community downloads</small></Link>
+        </nav>
 
-        {/* ── Latest Mods — image-first grid ── */}
-        <section>
-          <div className="storefront-section-title">
-            Latest Mods
-            <Link
-              to="/mods"
-              className="ml-auto text-xs text-accent-highlight hover:underline flex items-center gap-1 font-sans tracking-wide"
-            >
-              View all <ChevronRight className="size-3.5" />
-            </Link>
+        <section className="space-y-4" aria-labelledby="home-mods-heading">
+          <div className="flex items-center flex-wrap gap-3">
+            <h2 id="home-mods-heading" className="text-lg mr-auto">{homeSort === 'latest' ? 'Latest Mods' : 'Most Downloaded Mods'}</h2>
+            <div className="flex gap-1" role="group" aria-label="Home mod selection">
+              <button type="button" className="browse-button" aria-pressed={homeSort === 'latest'} onClick={() => setHomeSort('latest')}>Latest</button>
+              <button type="button" className="browse-button" aria-pressed={homeSort === 'popular'} onClick={() => setHomeSort('popular')}>Popular</button>
+            </div>
+            <Link to={homeSort === 'latest' ? '/mods' : '/mods?sort=popular'} className="text-sm text-accent-highlight hover:underline">View all mods</Link>
           </div>
-
-          {loadingFamilies ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-              {[...Array(8)].map((_, i) => (
-                <Skeleton key={i} className="aspect-[16/10]" />
-              ))}
-            </div>
-          ) : gridFamilies.length > 0 ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-              {gridFamilies.map((fam) => (
-                <ModCard key={fam.id} mod={fam} />
-              ))}
-            </div>
-          ) : families?.length ? null : (
-            <div className="border border-border bg-card/30 p-8 text-center">
-              <img src="/app-icon.png" alt="" className="size-8 opacity-30 mx-auto mb-3" />
-              <p className="text-sm text-muted-foreground">
-                No mods yet. Be the first to submit one through UAC Launch Control.
-              </p>
-            </div>
-          )}
+          {loadingMods ? <div className="catalog-grid">{Array.from({ length: 6 }, (_, index) => <Skeleton className="h-64" key={index} />)}</div>
+            : visibleMods.length > 0 ? <div className="catalog-grid">{visibleMods.map(mod => <ModCard key={mod.id} mod={mod} />)}</div>
+              : <p className="registry-empty">{homeSort === 'popular' ? 'No mod downloads have been tracked yet.' : 'No mods registered yet.'}</p>}
         </section>
 
-        <div className="storefront-divider" />
-
-        {/* ── Featured Protocols ── */}
-        <section>
-          <div className="storefront-section-title">
-            Featured Protocols
-            <Link
-              to="/protocols"
-              className="ml-auto text-xs text-accent-highlight hover:underline flex items-center gap-1 font-sans tracking-wide"
-            >
-              View all <ChevronRight className="size-3.5" />
-            </Link>
+        <section className="space-y-4" aria-labelledby="home-protocols-heading">
+          <div className="flex items-center flex-wrap gap-3">
+            <h2 id="home-protocols-heading" className="text-lg mr-auto">Discover a Protocol</h2>
+            <Link to="/protocols" className="text-sm text-accent-highlight hover:underline">View all protocols</Link>
           </div>
-
-          {loadingProtocols ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {[...Array(3)].map((_, i) => (
-                <Skeleton key={i} className="h-36" />
-              ))}
-            </div>
-          ) : protocols?.length ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {protocols.slice(0, 3).map((p) => (
-                <ProtocolCard key={p.id} protocol={p} />
-              ))}
-            </div>
-          ) : (
-            <div className="border border-border bg-card/30 p-8 text-center">
-              <img src="/app-icon.png" alt="" className="size-8 opacity-30 mx-auto mb-3" />
-              <p className="text-sm text-muted-foreground">No protocols yet.</p>
-            </div>
-          )}
+          {loadingProtocols ? <Skeleton className="h-48" /> : protocols.length > 0
+            ? <div className="catalog-grid">{protocols.slice(0, 3).map(protocol => <ProtocolCard key={protocol.id} protocol={protocol} />)}</div>
+            : <p className="registry-empty">No protocols yet.</p>}
         </section>
 
-        <>
-          <div className="storefront-divider" />
-          <section>
-            <div className="storefront-section-title">Popular Mods</div>
-            {loadingPopular ? (
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-                {[...Array(10)].map((_, i) => <Skeleton key={i} className="aspect-[16/10]" />)}
-              </div>
-            ) : popularMods.some((mod) => (mod.download_count ?? 0) > 0) ? (
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-                {popularMods.filter((mod) => (mod.download_count ?? 0) > 0).slice(0, 10).map((mod) => (
-                  <ModCard key={mod.id} mod={mod} showDownloads />
-                ))}
-              </div>
-            ) : (
-              <p className="border border-border bg-card/30 p-6 text-sm text-muted-foreground">
-                No mod downloads have been tracked yet. Download a registered mod to start the chart.
-              </p>
-            )}
-          </section>
-        </>
-
-        {/* ── Browse by Category — chips + grouped rails ── */}
-        {(loadingCatalog || catalogError || (browseFamilies?.length ?? 0) > 0) && (
-          <>
-            <div className="storefront-divider" />
-            <section>
-              <div className="storefront-section-title">
-                Browse by Category
-              </div>
-
-              {/* Category chips — jump straight into the filtered /mods page */}
-              {categories && categories.length > 0 && (
-                <div className="flex flex-wrap gap-2 mb-6">
-                  {categories.map((cat) => (
-                    <Link
-                      key={cat}
-                      to={`/mods?category=${encodeURIComponent(cat)}`}
-                      className="text-xs font-sans uppercase tracking-wider px-3 py-1.5 border border-border text-muted-foreground hover:border-accent-highlight/50 hover:text-foreground transition-colors"
-                    >
-                      {cat.replace(/_/g, ' ')}
-                    </Link>
-                  ))}
-                </div>
-              )}
-
-              {/* One rail per category, biggest first */}
-              {loadingCatalog ? (
-                <Skeleton className="h-40" />
-              ) : catalogError ? (
-                <p className="border border-border bg-card/30 p-6 text-sm text-muted-foreground">
-                  Could not load the mod categories.{' '}
-                  <button type="button" onClick={() => void refetchCatalog()} className="text-accent-highlight hover:underline">
-                    Try again
-                  </button>
-                </p>
-              ) : groupedFamilies.map(([cat, fams]) => (
-                <div key={cat} className="mb-6">
-                  <h3 className="text-xs font-sans uppercase tracking-widest text-muted-foreground mb-3 flex items-center gap-2">
-                    {cat.replace(/_/g, ' ')}
-                    <span className="text-[10px] text-muted-foreground/60">({fams.length})</span>
-                  </h3>
-                  <div className="category-rail gap-3">
-                    {fams.map((fam) => (
-                      <FamilyTile key={fam.id} fam={fam} />
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </section>
-          </>
-        )}
+        <section className="space-y-4" aria-labelledby="home-categories-heading">
+          <h2 id="home-categories-heading" className="text-lg">Browse by Category</h2>
+          {loadingCatalog ? <Skeleton className="h-12" /> : catalogError ? <p className="registry-empty">Could not load the mod categories. <button type="button" className="text-accent-highlight" onClick={() => void refetchCatalog()}>Try again</button></p>
+            : <div className="flex flex-wrap gap-2">{categoryCounts.map(([category, count]) => <Link key={category} to={`/mods?category=${encodeURIComponent(category)}`} className="browse-button">{displayLabel(category)} <span className="text-muted-foreground">({count})</span></Link>)}</div>}
+        </section>
       </div>
     </div>
   )
@@ -423,36 +287,5 @@ function HeroFamilyText({ family }: { family: ModFamily }) {
         </Link>
       </div>
     </>
-  )
-}
-
-function FamilyTile({ fam }: { fam: ModFamily }) {
-  return (
-    <Link
-      to={`/mods/${fam.id}`}
-      className="mod-grid-tile block group shrink-0"
-      style={{ width: 'clamp(160px, 20vw, 220px)' }}
-    >
-      {fam.thumbnail_url && fam.thumbnail_url !== 'None' && fam.thumbnail_url !== 'null' ? (
-        <img
-          src={fam.thumbnail_url}
-          alt={fam.name}
-          className="absolute inset-0 w-full h-full object-cover"
-          loading="lazy"
-        />
-      ) : (
-        <div className={`absolute inset-0 tile-placeholder tile-placeholder-${fam.category?.toLowerCase() ?? 'utilities'}`}>
-          <span className="opacity-20">{fam.name.slice(0, 3).toUpperCase()}</span>
-        </div>
-      )}
-      <div className="tile-overlay">
-        <h3 className="font-sans text-sm tracking-wide text-foreground truncate">
-          {fam.name}
-        </h3>
-        <p className="text-[11px] text-muted-foreground">
-          {fam.mod_count ?? 0} mod{(fam.mod_count ?? 0) !== 1 ? 's' : ''}
-        </p>
-      </div>
-    </Link>
   )
 }

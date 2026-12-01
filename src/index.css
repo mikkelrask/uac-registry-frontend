@@ -232,3 +232,58 @@
     @apply bg-accent-highlight border-accent-highlight;
   }
 }
+
+/* Shared catalogue surfaces: artwork is always landscape, including list view. */
+@layer components {
+  .registry-page { @apply max-w-7xl mx-auto px-4 py-8 space-y-6; }
+  .registry-page-title { @apply text-xl border-l-[3px] border-accent-highlight pl-3; }
+  .registry-results-title { @apply text-lg flex items-center gap-2; }
+  .registry-results-title > span { @apply text-sm text-muted-foreground; }
+  .registry-result-count { @apply text-sm text-muted-foreground; }
+  .registry-empty { @apply border border-border bg-card/30 p-6 text-sm text-muted-foreground flex flex-wrap gap-3 items-center; }
+  .registry-search { @apply flex items-stretch gap-2 min-w-0; }
+  .registry-search input { @apply w-full min-w-0 h-11 bg-card border border-border px-3 text-sm text-foreground focus:border-accent-highlight; }
+  .registry-search-submit { @apply inline-flex items-center gap-2 shrink-0 bg-accent-highlight px-4 text-sm text-white hover:bg-accent-highlight/85; }
+  .browse-toolbar { @apply flex flex-wrap items-center gap-2; }
+  .browse-button { @apply inline-flex items-center justify-center gap-2 border border-border bg-card px-3 py-2 text-sm text-foreground hover:text-accent-highlight hover:border-accent-highlight/50; min-height: 40px; }
+  .browse-button[aria-pressed='true'] { @apply text-accent-highlight border-accent-highlight; }
+  .browse-sort { @apply flex items-center gap-2 ml-auto text-sm text-muted-foreground min-w-0; }
+  .browse-sort select, .browse-filters select { @apply border border-border bg-card text-foreground px-3 py-2 w-full min-w-0; min-height: 40px; }
+  .browse-sort select { min-width: 185px; }
+  .browse-filters { @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 border-y border-border py-4 text-sm text-muted-foreground; }
+  .filter-chip { @apply inline-flex items-center gap-2 px-2 py-1 border border-border text-sm text-muted-foreground hover:text-foreground; }
+  .catalog-grid { @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3; }
+  .catalog-list { @apply grid grid-cols-1 gap-3; }
+  .catalog-card { @apply min-w-0 overflow-hidden border border-border bg-card block transition-colors hover:border-accent-highlight/50; }
+  .catalog-art { @apply aspect-video relative overflow-hidden flex items-center justify-center bg-muted/30; }
+  .catalog-art img { @apply absolute inset-0 w-full h-full object-contain; }
+  .catalog-monogram { @apply text-3xl tracking-widest text-muted-foreground/50; }
+  .catalog-category { @apply absolute top-2 right-2 max-w-[90%] text-xs px-2 py-1 bg-background/90 text-foreground; }
+  .catalog-body { @apply p-3 flex flex-col gap-1.5 min-w-0; }
+  .catalog-title { @apply text-sm text-foreground line-clamp-2; }
+  .catalog-author { @apply text-sm text-muted-foreground; }
+  .catalog-description { @apply text-sm text-foreground/80 leading-relaxed line-clamp-2; }
+  .catalog-meta { @apply flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground; }
+  .catalog-meta > span { @apply inline-flex items-center gap-1; }
+  .catalog-author, .catalog-description, .catalog-meta, .catalog-requirements { font-family: ui-sans-serif, system-ui, sans-serif; }
+  .catalog-requirements { @apply text-sm text-muted-foreground; }
+  .catalog-action { @apply text-sm text-accent-highlight mt-1; }
+  .catalog-card-list { display: grid; grid-template-columns: clamp(180px, 26%, 280px) minmax(0, 1fr); align-items: center; }
+  .catalog-card-list .catalog-art { align-self: center; }
+  .catalog-card-list .catalog-description { @apply line-clamp-1; }
+  .store-browse-paths { @apply grid grid-cols-2 lg:grid-cols-4 gap-3; }
+  .store-browse-paths a { @apply border border-border bg-card p-3 space-y-1 hover:border-accent-highlight/50; }
+  .store-browse-paths span { @apply block text-sm; }
+  .store-browse-paths small { @apply block text-sm text-muted-foreground; font-family: ui-sans-serif, system-ui, sans-serif; }
+}
+@media (max-width: 600px) {
+  .catalog-card-list { grid-template-columns: minmax(0, 1fr); }
+  .catalog-card-list .catalog-description { -webkit-line-clamp: 2; }
+  .browse-sort { flex: 1 1 100%; margin-left: 0; order: 3; }
+  .browse-sort select { flex: 1; min-width: 0; }
+}
+@media (pointer: coarse) {
+  .browse-button, .filter-chip, .browse-sort select, .browse-filters select { min-height: 44px; }
+  .registry-search input, .browse-sort select, .browse-filters select { font-size: 16px; }
+}
+:where(a, button, select, input):focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 3px; }
