@@ -3,7 +3,7 @@ import { useSearch } from '@/hooks/useRegistryAPI'
 import { ModCard } from '@/components/ModCard'
 import { ProtocolCard } from '@/components/ProtocolCard'
 import { SearchBar } from '@/components/SearchBar'
-import { Loader2 } from 'lucide-react'
+import { Layers, Loader2, Package } from 'lucide-react'
 
 export function SearchPage() {
   const [searchParams] = useSearchParams()
@@ -42,12 +42,28 @@ export function SearchPage() {
 
       {data && data.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {data.map((result, i) => {
+          {data.map((result) => {
             if (result.type === 'family' && result.family) {
-              return <ModCard key={`family-${i}`} mod={result.family} />
+              return (
+                <article key={`family-${result.family.id}`} aria-label={`Mod: ${result.family.name}`} className="space-y-2">
+                  <p className="flex items-center gap-2 text-sm text-foreground">
+                    <Package className="size-4" aria-hidden="true" />
+                    Mod
+                  </p>
+                  <ModCard mod={result.family} />
+                </article>
+              )
             }
             if (result.type === 'protocol' && result.protocol) {
-              return <ProtocolCard key={`protocol-${i}`} protocol={result.protocol} />
+              return (
+                <article key={`protocol-${result.protocol.id}`} aria-label={`Protocol: ${result.protocol.title}`} className="space-y-2">
+                  <p className="flex items-center gap-2 text-sm text-accent-highlight">
+                    <Layers className="size-4" aria-hidden="true" />
+                    Protocol
+                  </p>
+                  <ProtocolCard protocol={result.protocol} />
+                </article>
+              )
             }
             return null
           })}
