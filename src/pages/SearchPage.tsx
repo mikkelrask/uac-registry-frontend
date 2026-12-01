@@ -9,6 +9,8 @@ export function SearchPage() {
   const [searchParams] = useSearchParams()
   const query = searchParams.get('q') || ''
   const { data, isLoading } = useSearch(query)
+  const mods = data?.flatMap((result) => result.type === 'family' && result.family ? [result.family] : []) ?? []
+  const protocols = data?.flatMap((result) => result.type === 'protocol' && result.protocol ? [result.protocol] : []) ?? []
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8 space-y-6">
@@ -40,33 +42,32 @@ export function SearchPage() {
         </div>
       )}
 
-      {data && data.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {data.map((result) => {
-            if (result.type === 'family' && result.family) {
-              return (
-                <article key={`family-${result.family.id}`} aria-label={`Mod: ${result.family.name}`} className="space-y-2">
-                  <p className="flex items-center gap-2 text-sm text-foreground">
-                    <Package className="size-4" aria-hidden="true" />
-                    Mod
-                  </p>
-                  <ModCard mod={result.family} />
-                </article>
-              )
-            }
-            if (result.type === 'protocol' && result.protocol) {
-              return (
-                <article key={`protocol-${result.protocol.id}`} aria-label={`Protocol: ${result.protocol.title}`} className="space-y-2">
-                  <p className="flex items-center gap-2 text-sm text-accent-highlight">
-                    <Layers className="size-4" aria-hidden="true" />
-                    Protocol
-                  </p>
-                  <ProtocolCard protocol={result.protocol} />
-                </article>
-              )
-            }
-            return null
-          })}
+      {(mods.length > 0 || protocols.length > 0) && (
+        <div className="space-y-10">
+          {mods.length > 0 && (
+            <section aria-labelledby="mod-results-heading" className="space-y-4">
+              <h2 id="mod-results-heading" className="flex items-center gap-2 text-lg">
+                <Package className="size-5" aria-hidden="true" />
+                Mods
+                <span className="text-sm text-muted-foreground">({mods.length})</span>
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {mods.map((mod) => <ModCard key={mod.id} mod={mod} />)}
+              </div>
+            </section>
+          )}
+          {protocols.length > 0 && (
+            <section aria-labelledby="protocol-results-heading" className="space-y-4">
+              <h2 id="protocol-results-heading" className="flex items-center gap-2 text-lg text-accent-highlight">
+                <Layers className="size-5" aria-hidden="true" />
+                Protocols
+                <span className="text-sm text-muted-foreground">({protocols.length})</span>
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {protocols.map((protocol) => <ProtocolCard key={protocol.id} protocol={protocol} />)}
+              </div>
+            </section>
+          )}
         </div>
       )}
     </div>
