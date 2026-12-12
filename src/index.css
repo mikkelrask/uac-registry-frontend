@@ -6,6 +6,7 @@
 
 @layer base {
   :root {
+    color-scheme: dark;
     --background: 220 18% 5%;
     --foreground: 210 20% 92%;
     --card: 220 18% 8%;
@@ -48,6 +49,36 @@
   }
   body {
     @apply bg-background text-foreground font-sans;
+  }
+
+  /* Style both the page and nested rails inside the Registry iframe. */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: hsl(var(--background));
+  }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--muted-foreground) / 0.55);
+    border: 2px solid hsl(var(--background));
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--muted-foreground));
+  }
+  ::-webkit-scrollbar-button {
+    display: none;
+  }
+
+  /* Firefox uses the standard properties; Chromium uses the rules above
+     so it also gets the inset thumb and hover state. */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: hsl(var(--muted-foreground) / 0.55) hsl(var(--background));
+    }
   }
 }
 
@@ -147,19 +178,6 @@
   /* ── Category rail ── */
   .category-rail {
     @apply flex gap-3 overflow-x-auto pb-2;
-    scrollbar-width: thin;
-    scrollbar-color: hsl(var(--border)) transparent;
-  }
-
-  .category-rail::-webkit-scrollbar {
-    height: 4px;
-  }
-  .category-rail::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  .category-rail::-webkit-scrollbar-thumb {
-    background: hsl(var(--border));
-    border-radius: 2px;
   }
 
   /* ── Storefront header ── */
