@@ -18,7 +18,7 @@ export function useBrowseParams(defaultLimit = 12) {
     setParams(next)
   }
   return {
-    q: params.get('q') ?? '', category: params.get('category') ?? '', port: params.get('port') ?? '',
+    author: params.get('author') ?? '', q: params.get('q') ?? '', category: params.get('category') ?? '', port: params.get('port') ?? '',
     iwad: params.get('iwad') ?? '', tag: params.get('tag') ?? '', sort, view, limit,
     offset: number('offset', 0), modOffset: number('mod_offset', 0), protocolOffset: number('protocol_offset', 0), update,
   }

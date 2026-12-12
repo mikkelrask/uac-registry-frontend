@@ -15,7 +15,7 @@ import type {
 
 // ---- Mod families ----
 
-export function useFamilies(params?: { q?: string; category?: string; limit?: string; offset?: string; sort?: string }) {
+export function useFamilies(params?: { q?: string; author?: string; category?: string; limit?: string; offset?: string; sort?: string }) {
   return useQuery<PaginatedFamilies>({
     queryKey: ['families', params],
     queryFn: () => apiGet('/api/families', params),
@@ -81,6 +81,7 @@ export function useModDetail(hash: string) {
 
 export function useProtocols(params?: {
   q?: string
+  author?: string
   sort?: string
   tag?: string
   port?: string

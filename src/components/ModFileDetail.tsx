@@ -1,3 +1,4 @@
+import { API_BASE } from '@/lib/api'
 import { Link } from 'react-router-dom'
 import { Calendar, Download, ExternalLink, Globe, Package, Layers } from 'lucide-react'
 import { useModDetail } from '@/hooks/useRegistryAPI'
@@ -99,7 +100,7 @@ export function ModFileDetail({ hash }: { hash: string }) {
             {data.urls.map((u) => (
               <a
                 key={u.url}
-                href={`${import.meta.env.VITE_API_BASE ?? 'https://db.uac-soft.online'}/api/downloads/mods/${hash}?url=${encodeURIComponent(u.url)}`}
+                href={`${API_BASE}/api/downloads/mods/${hash}?url=${encodeURIComponent(u.url)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hero-cta"

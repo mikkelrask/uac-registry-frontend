@@ -269,7 +269,7 @@ function HeroFamilyText({ family }: { family: ModFamily }) {
         </p>
       )}
       <div className="flex items-center gap-2 text-xs text-muted-foreground">
-        {family.author && <span>by {family.author}</span>}
+        {family.author && <span>by <Link to={`/mods?author=${encodeURIComponent(family.author)}`} className="hover:text-accent-highlight hover:underline">{family.author}</Link></span>}
         <span>·</span>
         <span className="flex items-center gap-1">
           <Package className="size-3" />

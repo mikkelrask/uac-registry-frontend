@@ -12,7 +12,7 @@ import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { ModEntry } from '@/lib/types'
 
-const API_BASE = import.meta.env.VITE_API_BASE ?? 'https://db.uac-soft.online'
+import { API_BASE } from '@/lib/api'
 
 function trackedDownloadUrl(hash: string, url: string) {
   return `${API_BASE}/api/downloads/mods/${hash}?url=${encodeURIComponent(url)}`
@@ -131,10 +131,10 @@ export function ModFamilyDetail() {
         <div className="flex flex-wrap gap-3 mt-3 items-center">
           {family.category && <CategoryBadge category={family.category} />}
           {family.author && (
-            <span className="flex items-center gap-1 text-sm text-muted-foreground">
+            <Link to={`/mods?author=${encodeURIComponent(family.author)}`} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-accent-highlight hover:underline">
               <User className="size-3.5" />
               {family.author}
-            </span>
+            </Link>
           )}
           {family.website && (
             <a

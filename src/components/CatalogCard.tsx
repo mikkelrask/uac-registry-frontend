@@ -15,22 +15,22 @@ export function CatalogCard({ kind, name, to, thumbnail, category, description, 
   const hasImage = thumbnail && !['None', 'null'].includes(thumbnail) && failedUrl !== thumbnail
   const requirements = [...ports.slice(0, 3), ...games.slice(0, 2)].map(displayLabel)
   return (
-    <Link to={to} className={cn('catalog-card', view === 'list' && 'catalog-card-list')}>
-      <div className="catalog-art">
+    <article className={cn('catalog-card', view === 'list' && 'catalog-card-list')}>
+      <Link to={to} className="catalog-art" tabIndex={-1} aria-hidden="true">
         {hasImage ? <img src={thumbnail} alt="" loading="lazy" onError={() => setFailedUrl(thumbnail)} /> : <span className="catalog-monogram" aria-hidden="true">{name.replace(/[^a-z0-9]/gi, '').slice(0, 3).toUpperCase()}</span>}
         {category && !['None', 'null'].includes(category) && <span className="catalog-category">{displayLabel(category)}</span>}
-      </div>
+      </Link>
       <div className="catalog-body">
-        <h3 className="catalog-title">{name}</h3>
-        {author && <p className="catalog-author">{author}</p>}
+        <h3 className="catalog-title"><Link to={to}>{name}</Link></h3>
+        {author && <p className="catalog-author"><Link to={`/${kind === 'mod' ? 'mods' : 'protocols'}?author=${encodeURIComponent(author)}`} className="hover:text-accent-highlight hover:underline">{author}</Link></p>}
         {description && <p className="catalog-description">{markdownExcerpt(description, 240)}</p>}
         <div className="catalog-meta">
           <span><Package className="size-3.5" aria-hidden="true" />{count} {kind === 'mod' ? 'file' : 'mod'}{count === 1 ? '' : 's'}</span>
           <span><Download className="size-3.5" aria-hidden="true" />{downloads} download{downloads === 1 ? '' : 's'}</span>
         </div>
         {requirements.length > 0 && <p className="catalog-requirements">{requirements.join(' · ')}</p>}
-        <span className="catalog-action">View {kind}</span>
+        <Link to={to} className="catalog-action">View {kind}</Link>
       </div>
-    </Link>
+    </article>
   )
 }

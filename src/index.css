@@ -305,3 +305,8 @@
   .registry-search input, .browse-sort select, .browse-filters select { font-size: 16px; }
 }
 :where(a, button, select, input):focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 3px; }
+
+/* Keep the whole listing clickable while author links have their own destination. */
+.catalog-card { position: relative; }
+.catalog-title a::after { content: ''; position: absolute; inset: 0; }
+.catalog-author a, .catalog-action { position: relative; z-index: 1; }

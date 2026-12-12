@@ -1,3 +1,4 @@
+import { API_BASE } from '@/lib/api'
 import { useParams, Link } from 'react-router-dom'
 import { Monitor, Globe, Tag, User, Calendar, Download, Package } from 'lucide-react'
 import { useProtocolDetail } from '@/hooks/useRegistryAPI'
@@ -47,10 +48,10 @@ export function ProtocolDetailComponent() {
           </h1>
           <div className="flex flex-wrap gap-3 mt-3 items-center">
             {data.author && (
-              <span className="flex items-center gap-1 text-sm text-muted-foreground">
+              <Link to={`/protocols?author=${encodeURIComponent(data.author)}`} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-accent-highlight hover:underline">
                 <User className="size-3.5" />
                 {data.author}
-              </span>
+              </Link>
             )}
             <span className="flex items-center gap-1 text-sm text-muted-foreground">
               <Calendar className="size-3.5" />
@@ -177,7 +178,7 @@ export function ProtocolDetailComponent() {
                       <span className="text-xs text-foreground font-semibold">v{mod.version}</span>
                     )}
                     {mod.author && (
-                      <span className="text-[10px] text-muted-foreground">by {mod.author}</span>
+                      <span className="text-[10px] text-muted-foreground">by <Link to={`/mods?author=${encodeURIComponent(mod.author)}`} className="hover:text-accent-highlight hover:underline">{mod.author}</Link></span>
                     )}
                     {mod.mod_hash && (
                       <code className="text-[10px] text-muted-foreground/60 ml-auto font-mono">
@@ -187,7 +188,7 @@ export function ProtocolDetailComponent() {
                   </div>
                 </div>
                 <a
-                  href={mod.mod_hash ? `${import.meta.env.VITE_API_BASE ?? 'https://db.uac-soft.online'}/api/downloads/mods/${mod.mod_hash}?url=${encodeURIComponent(mod.download_url)}` : mod.download_url}
+                  href={mod.mod_hash ? `${API_BASE}/api/downloads/mods/${mod.mod_hash}?url=${encodeURIComponent(mod.download_url)}` : mod.download_url}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-xs text-accent-highlight hover:underline flex items-center gap-1 shrink-0"
