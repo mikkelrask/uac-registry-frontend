@@ -1,9 +1,33 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { X, ChevronLeft, ChevronRight } from 'lucide-react'
 import type { Screenshot } from '@/lib/types'
 
 export function ScreenshotGallery({ screenshots }: { screenshots: Screenshot[] }) {
   const [selected, setSelected] = useState<number | null>(null)
+
+  useEffect(() => {
+    if (selected === null || !screenshots.length) return
+
+    function handleKeyDown(event: KeyboardEvent) {
+      switch (event.key) {
+        case 'Escape':
+          event.preventDefault()
+          setSelected(null)
+          break
+        case 'ArrowLeft':
+          event.preventDefault()
+          setSelected((current) => current === null ? null : Math.max(0, current - 1))
+          break
+        case 'ArrowRight':
+          event.preventDefault()
+          setSelected((current) => current === null ? null : Math.min(screenshots.length - 1, current + 1))
+          break
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [selected, screenshots.length])
 
   if (!screenshots.length) return null
 
@@ -36,6 +60,7 @@ export function ScreenshotGallery({ screenshots }: { screenshots: Screenshot[] }
           onClick={() => setSelected(null)}
         >
           <button
+            aria-label="Close screenshot"
             className="absolute top-4 right-4 text-white/70 hover:text-white p-2"
             onClick={() => setSelected(null)}
           >
@@ -43,6 +68,7 @@ export function ScreenshotGallery({ screenshots }: { screenshots: Screenshot[] }
           </button>
           {selected > 0 && (
             <button
+              aria-label="Previous screenshot"
               className="absolute left-4 text-white/70 hover:text-white p-2"
               onClick={(e) => { e.stopPropagation(); setSelected(selected - 1) }}
             >
@@ -57,6 +83,7 @@ export function ScreenshotGallery({ screenshots }: { screenshots: Screenshot[] }
           />
           {selected < screenshots.length - 1 && (
             <button
+              aria-label="Next screenshot"
               className="absolute right-4 text-white/70 hover:text-white p-2"
               onClick={(e) => { e.stopPropagation(); setSelected(selected + 1) }}
             >
