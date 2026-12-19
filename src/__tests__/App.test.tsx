@@ -57,7 +57,7 @@ describe('App routing', () => {
 describe('Latest Mods ordering', () => {
   afterEach(() => vi.unstubAllGlobals())
 
-  it('requests the home grid newest-first via sort=created_at', async () => {
+  it('requests the home grid by latest update and keeps that order when browsing all mods', async () => {
     const json = (body: unknown) =>
       new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } })
     const fetchMock = vi.fn(async (input: string | URL | Request) => {
@@ -73,10 +73,11 @@ describe('Latest Mods ordering', () => {
     await waitFor(() => expect(fetchMock.mock.calls.length).toBeGreaterThan(0))
 
     const urls = fetchMock.mock.calls.map((call) => String(call[0]))
-    // The "Latest Mods" grid fetches limit=12 — it must ask for newest first
+    // Updates to existing families must appear alongside newly added mods.
     const latestUrl = urls.find((u) => u.includes('/api/families') && u.includes('limit=12'))
     expect(latestUrl).toBeDefined()
-    expect(new URL(latestUrl!).searchParams.get('sort')).toBe('created_at')
+    expect(new URL(latestUrl!).searchParams.get('sort')).toBe('updated_at')
+    expect(screen.getByRole('link', { name: 'View all mods' }).getAttribute('href')).toBe('/mods?sort=updated_at')
     // The browse-by-category pool keeps the default alphabetical order
     const browseUrl = urls.find((u) => u.includes('/api/families') && u.includes('limit=100'))
     expect(browseUrl).toBeDefined()

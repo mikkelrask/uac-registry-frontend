@@ -26,6 +26,7 @@ export interface ModFamily {
   website?: string | null
   thumbnail_url?: string | null
   created_at?: number
+  updated_at?: number
   mod_count?: number
   download_count?: number
 }

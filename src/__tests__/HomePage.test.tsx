@@ -24,7 +24,7 @@ function renderHome(protocols: Protocol[] = [], failCatalogPage = false) {
       const offset = Number(url.searchParams.get('offset') ?? 0)
       const sort = url.searchParams.get('sort')
       if (!sort && offset > 0 && failCatalogPage) return new Response(null, { status: 500 })
-      const families = sort === 'created_at' ? [newest, secondNewest] : sort === 'popular' ? [] : catalog
+      const families = sort === 'updated_at' ? [newest, secondNewest] : sort === 'popular' ? [] : catalog
       return json({ families: families.slice(offset, offset + limit), total: families.length, limit, offset })
     }
     if (url.pathname === '/api/protocols') return json({ protocols, total: protocols.length })

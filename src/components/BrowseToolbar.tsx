@@ -23,7 +23,7 @@ export function BrowseToolbar({ browse, kind }: { browse: ReturnType<typeof useB
           <SlidersHorizontal className="size-4" aria-hidden="true" />Filters{active.length > 0 && ` (${active.length})`}
         </button>
         <label className="browse-sort">Sort<select value={browse.sort} onChange={event => browse.update({ sort: event.target.value })}>
-          <option value="created_at">Recent first</option><option value="popular">Most downloaded</option><option value="name">Name A–Z</option>
+          <option value="updated_at">Recently updated</option><option value="created_at">Recent first</option><option value="popular">Most downloaded</option><option value="name">Name A–Z</option>
         </select></label>
         <div className="flex gap-1" role="group" aria-label="Result view">
           <button type="button" className="browse-button" aria-label="Grid view" aria-pressed={browse.view === 'grid'} onClick={() => browse.update({ view: 'grid' }, false)}><LayoutGrid className="size-4" aria-hidden="true" />Grid</button>

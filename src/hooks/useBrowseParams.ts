@@ -9,7 +9,7 @@ export function useBrowseParams(defaultLimit = 12) {
   }
   const requestedLimit = number('limit', defaultLimit)
   const limit = [6, 12, 24, 48, 96].includes(requestedLimit) ? requestedLimit : defaultLimit
-  const sort = ['created_at', 'popular', 'name'].includes(params.get('sort') ?? '') ? params.get('sort')! : 'created_at'
+  const sort = ['updated_at', 'created_at', 'popular', 'name'].includes(params.get('sort') ?? '') ? params.get('sort')! : 'created_at'
   const view: CatalogView = params.get('view') === 'list' ? 'list' : 'grid'
   const update = (changes: Record<string, string | null>, resetPages = true) => {
     const next = new URLSearchParams(params)

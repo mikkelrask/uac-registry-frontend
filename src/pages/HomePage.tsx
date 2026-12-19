@@ -14,8 +14,8 @@ function isProtocolSlide(slide: Protocol | ModFamily): slide is Protocol {
 }
 
 export function HomePage() {
-  // "Latest Mods" grid — newest families first
-  const { data: familyData, isLoading: loadingFamilies } = useFamilies({ limit: '12', sort: 'created_at' })
+  // Newly approved versions bring existing mods back into "Latest Mods".
+  const { data: familyData, isLoading: loadingFamilies } = useFamilies({ limit: '12', sort: 'updated_at' })
   const { data: protocolData, isLoading: loadingProtocols } = useProtocols()
   const { data: popularData, isLoading: loadingPopular } = useFamilies({ limit: '10', sort: 'popular' })
   // Featured-flagged protocols drive the hero carousel
@@ -182,7 +182,7 @@ export function HomePage() {
               <button type="button" className="browse-button" aria-pressed={homeSort === 'latest'} onClick={() => setHomeSort('latest')}>Latest</button>
               <button type="button" className="browse-button" aria-pressed={homeSort === 'popular'} onClick={() => setHomeSort('popular')}>Popular</button>
             </div>
-            <Link to={homeSort === 'latest' ? '/mods' : '/mods?sort=popular'} className="text-sm text-accent-highlight hover:underline">View all mods</Link>
+            <Link to={homeSort === 'latest' ? '/mods?sort=updated_at' : '/mods?sort=popular'} className="text-sm text-accent-highlight hover:underline">View all mods</Link>
           </div>
           {loadingMods ? <div className="catalog-grid">{Array.from({ length: 6 }, (_, index) => <Skeleton className="h-64" key={index} />)}</div>
             : visibleMods.length > 0 ? <div className="catalog-grid">{visibleMods.map(mod => <ModCard key={mod.id} mod={mod} />)}</div>

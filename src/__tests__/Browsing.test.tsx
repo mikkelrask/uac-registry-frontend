@@ -52,6 +52,23 @@ function renderBrowse(route: string) {
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks() })
 
 describe('catalogue browsing', () => {
+  it('keeps latest-update ordering through pagination and filtering', async () => {
+    const calls = renderBrowse('/mods?sort=updated_at')
+    await screen.findByRole('heading', { name: 'Mod 0' })
+    expect(screen.getByRole('combobox', { name: 'Sort' })).toHaveValue('updated_at')
+    fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
+    await screen.findByRole('heading', { name: 'Mod 12' })
+    expect(calls.filter(url => url.pathname === '/api/families').slice(-1)[0]?.searchParams.get('sort')).toBe('updated_at')
+    fireEvent.click(screen.getByRole('button', { name: 'Filters' }))
+    fireEvent.change(screen.getByRole('combobox', { name: 'Category' }), { target: { value: 'gameplay' } })
+    await waitFor(() => {
+      const page = calls.filter(url => url.pathname === '/api/families').slice(-1)[0]!
+      expect(page.searchParams.get('sort')).toBe('updated_at')
+      expect(page.searchParams.get('category')).toBe('gameplay')
+      expect(page.searchParams.get('offset')).toBe('0')
+    })
+  })
+
   it.each([
     ['/mods/family-0', 'Mods', '/api/families'],
     ['/protocols/protocol-0', 'Protocols', '/api/protocols'],
