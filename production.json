@@ -1,0 +1,13 @@
+{
+  "accountId": "69cb59a6b0c91ad110d33d0e4cc57ebc",
+  "targets": {
+    "production": {
+      "kind": "pages",
+      "project": "uac-registry-frontend",
+      "output": "dist",
+      "buildEnv": {
+        "VITE_API_BASE": "https://db.uac-soft.online"
+      }
+    }
+  }
+}

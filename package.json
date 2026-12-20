@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check": "npm test && npm run lint && npm run build"
+    "check": "npm test && npm run lint && npm run build",
+    "deploy:production": "node scripts/deploy-production.mjs"
   },
   "dependencies": {
     "@radix-ui/react-checkbox": "^1.1.2",
